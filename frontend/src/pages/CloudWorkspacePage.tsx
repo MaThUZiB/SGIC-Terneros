@@ -1,3 +1,4 @@
+import { MonthlyBalance } from './MonthlyBalance'
 import { CatalogOverview } from './CatalogOverview'
 import { useWorkspaceNavigation } from '../hooks/useWorkspaceNavigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -216,6 +217,7 @@ export function CloudWorkspacePage() {
                   esAdmin={esAdmin} onChanged={()=>setRevision(x=>x+1)} onClose={closeOperation}/>}
             </section>}
             {tab==='catalogos'&&esAdmin&&!operation&&<CatalogOverview onCreate={type=>openOperation('catalogo',type)}/>}
+            {!operation&&tab==='gastos'&&<MonthlyBalance revision={revision}/>}
             {!operation&&(tab==='ventas'||tab==='sanidad'||tab==='gastos')&&<DomainRecords module={tab} revision={revision}/>}
             {!operation&&tab==='inventario'&&<SupplyHistory revision={revision}/>}
             {!operation&&tab === 'historial' && <OperationsHistory esAdmin={esAdmin} />}

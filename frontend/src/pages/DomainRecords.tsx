@@ -81,7 +81,7 @@ export function DomainRecords({module,revision}:{module:RecordModule;revision:nu
         </>}
         {module==='gastos'&&<>
           <div><p className="font-semibold text-slate-900">{asText(item.nombre)}</p>
-            <p className="mt-1 text-xs text-slate-500">{asText(item.fecha)} · {item.lote_id?label('lotes',item.lote_id):'Gasto general'}</p></div>
+            <p className="mt-1 text-xs text-slate-500">{asText(item.fecha)} · {item.lote_id?label('lotes',item.lote_id):'Gasto general'}{item.factura_folio ? ' · '+asText(item.factura_emisor)+' · Factura Nº '+asText(item.factura_folio) : ''}</p></div>
           <strong>{clp(item.monto)}</strong>
         </>}
         {module==='sanidad'&&<>

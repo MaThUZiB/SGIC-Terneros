@@ -118,7 +118,7 @@ export function PurchasesRegistry({revision,providers,products,animals,onPending
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <span className={c.estado==='BORRADOR'?'font-medium text-amber-800':'text-slate-500'}>{c.estado==='BORRADOR'?'Pendiente':c.estado}</span>
-            {c.numero_documento&&<span className="text-slate-500">Documento {c.numero_documento}</span>}
+            {c.numero_documento&&<span className="text-slate-500">Folio / documento: {c.numero_documento}</span>}
             {c.estado==='BORRADOR'&&<button type="button" onClick={onPending} className="min-h-10 font-semibold text-amber-800 underline underline-offset-4">Revisar solicitud</button>}
           </div>
           <details className="text-xs text-slate-600"><summary className="cursor-pointer py-1">{list.length} productos · Ver detalle</summary>

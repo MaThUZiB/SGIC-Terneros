@@ -203,7 +203,7 @@ export function SipecIntakeForm({animales,onCancel,onSuccess}:{
             {proveedores.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}
           </select>
         </label>}
-        <label className="space-y-1 text-sm font-semibold">Documento de referencia (opcional)
+        <label className="space-y-1 text-sm font-semibold">Folio de factura o documento de referencia (opcional)
           <input maxLength={140} value={documento} onChange={e=>setDocumento(e.target.value)} placeholder="FMA, folio interno o documento"
             className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal"/>
         </label>

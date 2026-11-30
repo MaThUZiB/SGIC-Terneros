@@ -224,7 +224,7 @@ export function CloudWorkspacePage() {
             {!operation&&tab === 'pendientes' && <PendingRequests esAdmin={esAdmin} onChanged={() => setRevision(x => x + 1)} />}
             {!operation&&tab === 'planes' && <FeedingPeriods key={revision} esAdmin={esAdmin} initialLoteId={seguimientoLoteId} onSelectLote={setSeguimientoLoteId} />}
             {!operation&&tab === 'usuarios' && esAdmin && <UserManagement />}
-            {!operation&&tab === 'rentabilidad' && <ProfitabilityReport bajasPorLote={(datos?.animales??[]).filter(a=>a.estado==='FALLECIDO').reduce<Record<number,number>>((totals,a)=>{totals[a.lote_id]=(totals[a.lote_id]??0)+Number(a.precio_adquisicion);return totals},{})}/>}
+            {!operation&&tab === 'rentabilidad' && <ProfitabilityReport lotesConVenta={new Set((datos?.animales??[]).filter(a=>a.estado==='VENDIDO').map(a=>a.lote_id))} bajasPorLote={(datos?.animales??[]).filter(a=>a.estado==='FALLECIDO').reduce<Record<number,number>>((totals,a)=>{totals[a.lote_id]=(totals[a.lote_id]??0)+Number(a.precio_adquisicion);return totals},{})}/>}
             {!operation&&tab === 'resumen' && (
               <div className="space-y-4">
                 <div className="grid gap-3 sm:grid-cols-3">

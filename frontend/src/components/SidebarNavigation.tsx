@@ -25,7 +25,7 @@ export const navigationGroups: NavigationGroup[] = [
   ]},
   { label:'Finanzas',entries:[
     {id:'ventas',title:'Ventas',icon:'receipt'},
-    {id:'gastos',title:'Gastos',icon:'wallet'},
+    {id:'gastos',title:'Gastos y balance',icon:'wallet'},
     {id:'rentabilidad',title:'Rentabilidad',icon:'chart'},
   ]},
   { label:'Administración',entries:[

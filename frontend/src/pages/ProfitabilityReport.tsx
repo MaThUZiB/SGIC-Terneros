@@ -15,7 +15,7 @@ function Stat({title,value,help}:{title:string;value:string;help:string}){
    <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{value}</p>
  </section>
 }
-export function ProfitabilityReport({bajasPorLote={}}:{bajasPorLote?:Record<number,number>}){
+export function ProfitabilityReport({bajasPorLote={},lotesConVenta}:{bajasPorLote?:Record<number,number>;lotesConVenta:Set<number>}){
  const [rows,setRows]=useState<Row[]>([])
  const [loading,setLoading]=useState(true)
  const [error,setError]=useState('')
@@ -34,15 +34,17 @@ export function ProfitabilityReport({bajasPorLote={}}:{bajasPorLote?:Record<numb
   void run()
   return ()=>{mounted=false}
  },[])
+ const resultadoLote=(r:Row)=>lotesConVenta.has(r.lote_id) ? format(r.utilidad_ventas) :
+   r.cantidad_actual>0 ? 'En crianza · sin ventas' : 'Sin ventas'
  const bajas=Object.values(bajasPorLote).reduce((s,n)=>s+n,0)
  const ingresos=sum(rows,'ingresos_venta')
  const costo=sum(rows,'costo_reconocido')
- const margen=ingresos>0?((ingresos-costo)/ingresos*100).toFixed(1):'0.0'
+ const margen=ingresos>0?((ingresos-costo)/ingresos*100).toFixed(1):null
  return <div className="space-y-4">
   <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
    <h2 className="text-lg font-semibold">Rentabilidad</h2>
    <details className="text-xs text-slate-600"><summary className="cursor-pointer">Cómo se calcula</summary>
-    <p className="mt-2 max-w-xl leading-5">La utilidad considera ventas confirmadas y costos reconocidos. Los gastos generales sin asignación no se distribuyen entre lotes; las bajas se presentan por separado.</p>
+    <p className="mt-2 max-w-xl leading-5">La utilidad considera ventas confirmadas y costos reconocidos. El costo acumulado abarca toda la crianza e incluye el alimento consumido por ese lote. Los gastos generales quedan en el balance del predio.</p>
    </details>
   </header>
   {error&&<p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
@@ -52,7 +54,7 @@ export function ProfitabilityReport({bajasPorLote={}}:{bajasPorLote?:Record<numb
     <Stat title="Ingresos" value={format(ingresos)} help="Ventas confirmadas"/>
     <Stat title="Costo reconocido" value={format(costo)} help="Costo reconocido de ventas"/>
     <Stat title="Utilidad realizada" value={format(ingresos-costo)} help="Antes de gastos generales sin asignación"/>
-    <Stat title="Margen" value={margen+' %'} help="Utilidad sobre ingresos confirmados"/>
+    <Stat title="Margen" value={margen===null?'—':margen+' %'} help="Utilidad sobre ingresos confirmados"/>
    </div>
    <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
     <summary className="cursor-pointer text-sm font-medium">Otros indicadores</summary>
@@ -81,7 +83,7 @@ export function ProfitabilityReport({bajasPorLote={}}:{bajasPorLote?:Record<numb
          <dd className="mt-1 font-medium tabular-nums">{format(Number(r.adquisicion)+Number(r.alimentacion)+Number(r.sanidad)+Number(r.gastos_imputables))}</dd></div>
         <div><dt className="text-xs text-slate-500">Ventas</dt><dd className="mt-1 font-medium tabular-nums">{format(r.ingresos_venta)}</dd></div>
         <div className="col-span-2"><dt className="text-xs text-slate-500">Utilidad realizada</dt>
-         <dd className="mt-1 text-lg font-semibold tabular-nums">{format(r.utilidad_ventas)}</dd></div>
+         <dd className="mt-1 text-lg font-semibold tabular-nums">{resultadoLote(r)}</dd></div>
        </dl>
        {desglose&&<dl className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs">
         {([
@@ -100,10 +102,10 @@ export function ProfitabilityReport({bajasPorLote={}}:{bajasPorLote?:Record<numb
       <th className="whitespace-nowrap p-3 text-xs text-slate-500">Lote</th>
       <th className="whitespace-nowrap p-3 text-xs text-slate-500">Animales</th>
       {desglose&&['Adquisición','Bajas (incluidas)','Alimentación','Sanidad','Gastos'].map(t=><th key={t} className="whitespace-nowrap p-3 text-xs text-slate-500">{t}</th>)}
-      <th className="whitespace-nowrap p-3 text-xs text-slate-500">Costo total</th>
+      <th className="whitespace-nowrap p-3 text-xs text-slate-500">Costo acumulado</th>
       <th className="whitespace-nowrap p-3 text-xs text-slate-500">Ventas</th>
       {desglose&&<th className="whitespace-nowrap p-3 text-xs text-slate-500">Costo reconocido</th>}
-      <th className="whitespace-nowrap p-3 text-xs text-slate-500">Utilidad</th>
+      <th className="whitespace-nowrap p-3 text-xs text-slate-500">Resultado de ventas</th>
      </tr></thead>
      <tbody className="divide-y divide-slate-100">{rows.map(r=><tr key={r.lote_id} className="hover:bg-slate-50">
       <td className="whitespace-nowrap p-3 font-semibold">{r.codigo}</td><td className="p-3 tabular-nums">{r.cantidad_actual}</td>
@@ -117,7 +119,7 @@ export function ProfitabilityReport({bajasPorLote={}}:{bajasPorLote?:Record<numb
       <td className="whitespace-nowrap p-3 font-medium">{format(Number(r.adquisicion)+Number(r.alimentacion)+Number(r.sanidad)+Number(r.gastos_imputables))}</td>
       <td className="whitespace-nowrap p-3">{format(r.ingresos_venta)}</td>
       {desglose&&<td className="whitespace-nowrap p-3">{format(r.costo_reconocido)}</td>}
-      <td className="whitespace-nowrap p-3 font-semibold">{format(r.utilidad_ventas)}</td>
+      <td className="whitespace-nowrap p-3 font-semibold">{resultadoLote(r)}</td>
      </tr>)}</tbody>
       </table></TableScroll>
      </div>

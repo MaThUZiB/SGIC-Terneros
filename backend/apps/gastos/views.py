@@ -1,5 +1,5 @@
 from rest_framework import viewsets
-from config.permissions import EsAdministrador
+from config.permissions import EsAdministradorOLectura
 from .models import CategoriaGasto, Gasto
 from .serializers import CategoriaGastoSerializer, GastoSerializer
 
@@ -7,7 +7,7 @@ from .serializers import CategoriaGastoSerializer, GastoSerializer
 class CategoriaGastoViewSet(viewsets.ModelViewSet):
     queryset = CategoriaGasto.objects.all()
     serializer_class = CategoriaGastoSerializer
-    permission_classes = [EsAdministrador]
+    permission_classes = [EsAdministradorOLectura]
 
 
 class GastoViewSet(viewsets.ModelViewSet):

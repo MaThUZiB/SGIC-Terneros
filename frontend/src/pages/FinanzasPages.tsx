@@ -37,6 +37,15 @@ export function GastosPage() {
           type: 'select',
           required: true,
           opcionesEndpoint: '/gastos/categorias-gastos/',
+          creacionRapida: {
+            endpoint: '/gastos/categorias-gastos/',
+            titulo: 'Nueva categoría de gasto',
+            etiquetaBoton: '+ Nueva categoría',
+            campos: [
+              { name: 'nombre', label: 'Nombre', required: true },
+              { name: 'descripcion', label: 'Descripción', type: 'textarea' },
+            ],
+          },
         },
         {
           name: 'lote',

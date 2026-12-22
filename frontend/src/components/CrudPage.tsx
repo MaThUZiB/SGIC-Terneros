@@ -21,6 +21,14 @@ export interface CampoDef {
   defaultValue?: unknown
   ayuda?: string
   ocultoEnEdicion?: boolean
+  creacionRapida?: CreacionRapidaDef
+}
+
+export interface CreacionRapidaDef {
+  endpoint: string
+  titulo: string
+  etiquetaBoton: string
+  campos: CampoDef[]
 }
 
 export interface FiltroDef {
@@ -83,6 +91,10 @@ export function CrudPage({
   const [guardando, setGuardando] = useState(false)
   const [errorForm, setErrorForm] = useState('')
   const [opcionesDinamicas, setOpcionesDinamicas] = useState<Record<string, Opcion[]>>({})
+  const [campoCreacion, setCampoCreacion] = useState<CampoDef | null>(null)
+  const [valoresCreacion, setValoresCreacion] = useState<Valores>({})
+  const [guardandoCreacion, setGuardandoCreacion] = useState(false)
+  const [errorCreacion, setErrorCreacion] = useState('')
 
   const cargar = useCallback(async () => {
     setCargando(true)
@@ -147,6 +159,47 @@ export function CrudPage({
       activo = false
     }
   }, [campos])
+
+  async function cargarOpcionesCampo(c: CampoDef) {
+    if (!c.opcionesEndpoint) return
+    try {
+      const { data } = await api.get(c.opcionesEndpoint)
+      const lista = Array.isArray(data) ? data : (data.results ?? [])
+      const labelField = c.opcionesLabelField ?? 'nombre'
+      const opciones = lista.map((item: Record<string, unknown>) => ({
+        value: item.id as number,
+        label: String(item[labelField] ?? item.id),
+      }))
+      setOpcionesDinamicas((prev) => ({ ...prev, [c.name]: opciones }))
+    } catch {
+      setOpcionesDinamicas((prev) => ({ ...prev, [c.name]: [] }))
+    }
+  }
+
+  function abrirCreacionRapida(c: CampoDef) {
+    if (!c.creacionRapida) return
+    setCampoCreacion(c)
+    setValoresCreacion(valoresIniciales(c.creacionRapida.campos))
+    setErrorCreacion('')
+  }
+
+  async function guardarCreacionRapida() {
+    if (!campoCreacion?.creacionRapida) return
+    const definicion = campoCreacion.creacionRapida
+    setGuardandoCreacion(true)
+    setErrorCreacion('')
+    try {
+      const payload = limpiarVacios(valoresCreacion)
+      const { data } = await api.post(definicion.endpoint, payload)
+      await cargarOpcionesCampo(campoCreacion)
+      setValores((prev) => ({ ...prev, [campoCreacion.name]: String(data.id) }))
+      setCampoCreacion(null)
+    } catch (e) {
+      setErrorCreacion(extraerError(e))
+    } finally {
+      setGuardandoCreacion(false)
+    }
+  }
 
   function abrirCrear() {
     setEditando(null)
@@ -301,12 +354,25 @@ export function CrudPage({
                   ayuda={c.ayuda}
                   className={c.type === 'textarea' ? 'sm:col-span-2' : ''}
                 >
-                  <CampoInput
-                    campo={c}
-                    valor={valores[c.name]}
-                    opciones={opcionesPorCampo[c.name] ?? c.opciones ?? []}
-                    onChange={(v) => setValores((prev) => ({ ...prev, [c.name]: v }))}
-                  />
+                  <div className={c.creacionRapida ? 'flex items-start gap-2' : ''}>
+                    <div className={c.creacionRapida ? 'min-w-0 flex-1' : ''}>
+                      <CampoInput
+                        campo={c}
+                        valor={valores[c.name]}
+                        opciones={opcionesPorCampo[c.name] ?? c.opciones ?? []}
+                        onChange={(v) => setValores((prev) => ({ ...prev, [c.name]: v }))}
+                      />
+                    </div>
+                    {c.creacionRapida && (
+                      <Boton
+                        variante="secundario"
+                        className="mt-0 shrink-0 whitespace-nowrap"
+                        onClick={() => abrirCreacionRapida(c)}
+                      >
+                        {c.creacionRapida.etiquetaBoton}
+                      </Boton>
+                    )}
+                  </div>
                 </Campo>
               ))}
           </div>
@@ -320,6 +386,44 @@ export function CrudPage({
           </div>
         </div>
       </Modal>
+
+      {campoCreacion?.creacionRapida && (
+        <Modal
+          abierto
+          titulo={campoCreacion.creacionRapida.titulo}
+          onClose={() => setCampoCreacion(null)}
+          ancho="max-w-lg"
+        >
+          <div className="space-y-4">
+            {errorCreacion && <MensajeError mensaje={errorCreacion} />}
+            <div className="grid grid-cols-1 gap-4">
+              {campoCreacion.creacionRapida.campos.map((c) => (
+                <Campo
+                  key={c.name}
+                  label={c.label}
+                  requerido={c.required}
+                  ayuda={c.ayuda}
+                >
+                  <CampoInput
+                    campo={c}
+                    valor={valoresCreacion[c.name]}
+                    opciones={c.opciones ? c.opciones : []}
+                    onChange={(v) => setValoresCreacion((prev) => ({ ...prev, [c.name]: v }))}
+                  />
+                </Campo>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Boton variante="secundario" onClick={() => setCampoCreacion(null)}>
+                Cancelar
+              </Boton>
+              <Boton onClick={() => void guardarCreacionRapida()} disabled={guardandoCreacion}>
+                {guardandoCreacion ? 'Guardando...' : 'Guardar categoría'}
+              </Boton>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

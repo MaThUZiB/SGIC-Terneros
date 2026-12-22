@@ -296,7 +296,8 @@ export function OperationalModules({
   const previewTotal=previewItems.reduce((sum,item)=>sum+subtotal(item),0)
   const precioPresentacion=action==='compraInsumo'&&Boolean(values.presentacion_id)
   const candidates=(lists.animal||[]).filter(o=>o.estado==='ACTIVO'&&(action!=='division'||String(o.lote_id)===values.lote_id))
-  if(!allowed.some(item=>item.id===action)) return null
+  const isAnimalCardAction=module==='animales'&&['peso','fallecimiento','animalRectificar'].includes(action)
+  if(!allowed.some(item=>item.id===action)&&!(isAnimalCardAction&&(esAdmin||S[action].role==='TODOS'))) return null
   const panelTitle=action==='catalogo'&&fixedCatalogType
     ?'Crear '+(catalogs.find(c=>c.id===fixedCatalogType)?.nombre.toLocaleLowerCase()??'registro')
     :S[action].title
